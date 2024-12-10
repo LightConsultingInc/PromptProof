@@ -97,7 +97,13 @@ export const TestSummary: React.FC<TestSummaryProps> = ({
               borderRadius: 4,
               bgcolor: "grey.200",
               "& .MuiLinearProgress-bar": {
-                bgcolor: passed > failed ? "success.main" : "error.main",
+                bgcolor: (() => {
+                  if (!completed) return "primary.main";
+                  const passRate = passed / completed;
+                  if (passRate >= 0.8) return "success.main";
+                  if (passRate >= 0.5) return "warning.main";
+                  return "error.main";
+                })(),
               },
             }}
           />
@@ -125,14 +131,18 @@ export const TestSummary: React.FC<TestSummaryProps> = ({
               elevation={0}
               sx={{
                 p: 2,
-                bgcolor: "success.light",
-                color: "success.contrastText",
+                bgcolor: completed > 0 ? 
+                  (passed / completed >= 0.8 ? "success.light" : "error.light") : 
+                  "primary.light",
+                color: "primary.contrastText",
                 textAlign: "center",
                 borderRadius: 2,
               }}
             >
-              <Typography variant="h4">{passed}</Typography>
-              <Typography variant="body2">Passed</Typography>
+              <Typography variant="h4">
+                {completed > 0 ? `${((passed / completed) * 100).toFixed(1)}%` : "0%"}
+              </Typography>
+              <Typography variant="body2">Pass Rate</Typography>
             </Paper>
           </Grid>
           <Grid item xs={6} sm={3}>

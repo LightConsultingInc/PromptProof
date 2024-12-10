@@ -25,7 +25,7 @@ import { TestCard } from "./TestCard";
 
 interface TestResult {
   description: string;
-  status: "pending" | "running" | "completed" | "failed";
+  status: "pending" | "running" | "completed" | "passed" | "failed";
   score: number;
   feedback: string;
   actualOutput: string;

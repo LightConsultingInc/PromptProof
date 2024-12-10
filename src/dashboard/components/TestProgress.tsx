@@ -44,7 +44,13 @@ export const TestProgress: React.FC<TestProgressProps> = ({
             borderRadius: 5,
             backgroundColor: "grey.200",
             "& .MuiLinearProgress-bar": {
-              backgroundColor: passed > failed ? "success.main" : "error.main",
+              backgroundColor: (() => {
+                if (!completed) return "primary.main";
+                const passRate = passed / completed;
+                if (passRate >= 0.8) return "success.main";
+                if (passRate >= 0.5) return "warning.main";
+                return "error.main";
+              })(),
             },
           }}
         />
@@ -82,6 +88,15 @@ export const TestProgress: React.FC<TestProgressProps> = ({
             icon={<PendingIcon />}
             label={`Remaining: ${total - completed}`}
             color="warning"
+            variant="outlined"
+            sx={{ width: "100%" }}
+          />
+        </Grid>
+        <Grid item xs={3}>
+          <Chip
+            icon={<CheckCircleIcon />}
+            label={`Pass Rate: ${completed > 0 ? ((passed / completed) * 100).toFixed(1) : 0}%`}
+            color={completed > 0 && (passed / completed) >= 0.8 ? "success" : "error"}
             variant="outlined"
             sx={{ width: "100%" }}
           />
