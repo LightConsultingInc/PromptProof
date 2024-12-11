@@ -96,14 +96,14 @@ export function describe(description: string, testFn: () => void) {
 
 interface StoredTest {
   description: string;
-  fn: () => Promise<string>;
+  fn: () => Promise<string[]>;
   metadata?: Record<string, unknown>;
 }
 
 class TestStore {
   private tests: Map<string, StoredTest> = new Map();
 
-  addTest(description: string, fn: () => Promise<string>, metadata?: Record<string, unknown>) {
+  addTest(description: string, fn: () => Promise<string[]>, metadata?: Record<string, unknown>) {
     this.tests.set(description, { description, fn, metadata });
   }
 
@@ -122,6 +122,6 @@ class TestStore {
 
 export const globalTestStore = new TestStore();
 
-export function llmTest(description: string, fn: () => Promise<string>, metadata?: Record<string, unknown>) {
+export function llmTest(description: string, fn: () => Promise<string[]>, metadata?: Record<string, unknown>) {
   globalTestStore.addTest(description, fn, metadata);
 } 

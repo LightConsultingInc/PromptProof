@@ -112,7 +112,7 @@ export function setupTestRoutes(app: Express, io: Server) {
           });
 
           console.log(`Running test: ${test.description}`);
-          await test.fn();
+          // await test.fn();
           const result = await evaluator.evaluateTestCase(test);
           const endTime = Date.now();
 

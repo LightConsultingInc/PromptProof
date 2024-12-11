@@ -8,7 +8,7 @@ import {
 } from '../types';
 
 interface TestFunction {
-  (): Promise<string>;
+  (): Promise<string[]>;
 }
 
 export class LLMEvaluator {
@@ -40,22 +40,25 @@ export class LLMEvaluator {
   async evaluateTestCase(test: { description: string; fn: TestFunction; metadata?: any }): Promise<EvaluationResult> {
     try {
       // Execute the test function and get the response string
-      const response = await test.fn();
+      const [request, expectedResponse] = await test.fn();
       
       // Get the actual output from the model being evaluated
       const actualOutput = await this.modelService.chat([
-        { role: 'user', content: response }
+        { role: 'user', content: request }
       ]);
+
+      console.log(`********************** \n Expected Response: ${expectedResponse} ` + 
+        `\n ** Actual Response : ${actualOutput} \n **********************`);
       
       // Run all metrics
       const metricResults = await Promise.all(
         this.config.metrics.map(async metric => {
-          const score = await this.evaluateMetric(metric, actualOutput, response);
+          const score = await this.evaluateMetric(metric, actualOutput, expectedResponse);
           const explanation = await this.generateExplanation(
             metric.name,
             score,
             actualOutput,
-            response
+            expectedResponse
           );
           return { metric: metric.name, score, explanation };
         })
@@ -69,7 +72,7 @@ export class LLMEvaluator {
       // Get LLM evaluation
       const evaluation = await this.evaluateResponse(
         test.description,
-        response,
+        expectedResponse,
         actualOutput
       );
 
