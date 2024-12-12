@@ -47,3 +47,10 @@ export {
   getEmbeddings,
   cosineSimilarity
 } from './utils/embeddings';
+
+// TestData
+export {
+  doesAppExist,
+  readInputsJson,
+  readSystemPrompt
+} from './utils/fileUtils';

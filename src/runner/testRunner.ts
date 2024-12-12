@@ -15,13 +15,14 @@ export class TestRunner {
     for (const testCase of testCases) {
       // Convert TestCase to the format expected by evaluator
       const evaluatorTest = {
-        description: testCase.input, // Use input as description
-        fn: async () => testCase.expectedOutput, // Return expectedOutput as the test result
+        description: testCase.description, // Use input as description
+  
+        fn: async () => [testCase.inputPrompt, testCase.expectedOutput], // Return expectedOutput as the test result
         metadata: testCase.metadata
       };
 
       const result = await this.evaluator.evaluateTestCase(evaluatorTest);
-      this.results.set(testCase.input, result);
+      this.results.set(testCase.description, result);
     }
 
     return this.results;

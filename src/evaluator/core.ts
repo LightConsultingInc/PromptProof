@@ -40,10 +40,11 @@ export class LLMEvaluator {
   async evaluateTestCase(test: { description: string; fn: TestFunction; metadata?: any }): Promise<EvaluationResult> {
     try {
       // Execute the test function and get the response string
-      const [request, expectedResponse] = await test.fn();
+      const [system, request, expectedResponse] = await test.fn();
       
       // Get the actual output from the model being evaluated
       const actualOutput = await this.modelService.chat([
+        { role: 'system', content: system},
         { role: 'user', content: request }
       ]);
 
@@ -86,6 +87,7 @@ export class LLMEvaluator {
         metadata: {
           metricResults,
           actualOutput,
+          expectedResponse,
           reasoning: evaluation.reasoning,
           summary,
           timestamp: new Date().toISOString(),

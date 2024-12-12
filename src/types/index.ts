@@ -12,6 +12,7 @@ export interface EvaluationResult {
       explanation: string;
     }>;
     actualOutput: string;
+    expectedOutput: string;
     reasoning: string;
     summary: string;
     timestamp: string;
@@ -20,7 +21,8 @@ export interface EvaluationResult {
 }
 
 export interface TestCase {
-  input: string;
+  description: string;
+  inputPrompt: string;
   expectedOutput: string;
   evaluator?: Evaluator;
   metadata?: Record<string, unknown>;
