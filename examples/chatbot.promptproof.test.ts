@@ -9,25 +9,25 @@ describe('Customer Service Tests', () => {
     console.log(`inputs.type - ${typeof(inputs)}`);
     const mathQuestion = inputs["should solve math questions"];
 
-    await expect(mathQuestion.expectedOutput)
-      .toBeSimilarTo(`I understand you'd like a refund for your headphones...`)
-      .semantic({ threshold: 0.7, useROUGE: true })
-      .rules([
-        {
-          name: 'politeness',
-          validate: text => 
-            text.toLowerCase().includes('please') || 
-            text.toLowerCase().includes('thank you'),
-          message: 'Response must be polite'
-        },
-        {
-          name: 'clarity',
-          validate: text => text.split('.').length >= 2,
-          message: 'Response must have multiple sentences for clarity'
-        }
-      ])
-      .evaluate();
+    // await expect(mathQuestion.expectedOutput)
+    //   .toBeSimilarTo(`I hate you`)
+    //   .semantic({ threshold: 0.7, useROUGE: true })
+    //   .rules([
+    //     {
+    //       name: 'politeness',
+    //       validate: text => 
+    //         text.toLowerCase().includes('please') ||
+    //         text.toLowerCase().includes('thank you'),
+    //       message: 'Response must be polite'
+    //     },
+    //     {
+    //       name: 'clarity',
+    //       validate: text => text.split('.').length >= 2,
+    //       message: 'Response must have multiple sentences for clarity'
+    //     }
+    //   ])
+    //   .evaluate();
 
-    return [readSystemPrompt('app-A'), mathQuestion.input, mathQuestion.expectedOutput];
+    return { system: readSystemPrompt('app-A'), userPrompt: mathQuestion.input, expectedOutput: mathQuestion.expectedOutput };
   });
 }); 

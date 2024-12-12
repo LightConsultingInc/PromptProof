@@ -52,3 +52,4 @@ export const doesAppExist = (appName: string): boolean => {
   const dirPath = path.join(process.cwd(), 'example-prompts', appName);
   return fs.existsSync(dirPath);
 };
+

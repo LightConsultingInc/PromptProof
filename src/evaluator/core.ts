@@ -8,7 +8,7 @@ import {
 } from '../types';
 
 interface TestFunction {
-  (): Promise<string[]>;
+  (): Promise<{ system: string; assistant: string; userPrompt: string; expectedOutput: string }>;
 }
 
 export class LLMEvaluator {
@@ -40,26 +40,27 @@ export class LLMEvaluator {
   async evaluateTestCase(test: { description: string; fn: TestFunction; metadata?: any }): Promise<EvaluationResult> {
     try {
       // Execute the test function and get the response string
-      const [system, request, expectedResponse] = await test.fn();
+      const testDetails = await test.fn();
       
       // Get the actual output from the model being evaluated
       const actualOutput = await this.modelService.chat([
-        { role: 'system', content: system},
-        { role: 'user', content: request }
+        { role: 'system', content: testDetails.system ?? '' },
+        { role: 'assistant', content: testDetails.assistant ?? '' },
+        { role: 'user', content: testDetails.userPrompt }
       ]);
 
-      console.log(`********************** \n Expected Response: ${expectedResponse} ` + 
+      console.log(`********************** \n Expected Response: ${testDetails.expectedOutput} ` + 
         `\n ** Actual Response : ${actualOutput} \n **********************`);
       
       // Run all metrics
       const metricResults = await Promise.all(
         this.config.metrics.map(async metric => {
-          const score = await this.evaluateMetric(metric, actualOutput, expectedResponse);
+          const score = await this.evaluateMetric(metric, actualOutput, testDetails.expectedOutput);
           const explanation = await this.generateExplanation(
             metric.name,
             score,
             actualOutput,
-            expectedResponse
+            testDetails.expectedOutput
           );
           return { metric: metric.name, score, explanation };
         })
@@ -73,7 +74,7 @@ export class LLMEvaluator {
       // Get LLM evaluation
       const evaluation = await this.evaluateResponse(
         test.description,
-        expectedResponse,
+        testDetails.expectedOutput,
         actualOutput
       );
 
@@ -87,7 +88,7 @@ export class LLMEvaluator {
         metadata: {
           metricResults,
           actualOutput,
-          expectedResponse,
+          expectedResponse: testDetails.expectedOutput,
           reasoning: evaluation.reasoning,
           summary,
           timestamp: new Date().toISOString(),

@@ -15,9 +15,13 @@ export class TestRunner {
     for (const testCase of testCases) {
       // Convert TestCase to the format expected by evaluator
       const evaluatorTest = {
-        description: testCase.description, // Use input as description
-  
-        fn: async () => [testCase.inputPrompt, testCase.expectedOutput], // Return expectedOutput as the test result
+        description: testCase.description,
+        fn: async () => ({
+          system: testCase.system,
+          assistant: testCase.assistant,
+          userPrompt: testCase.inputPrompt,
+          expectedOutput: testCase.expectedOutput
+        }),
         metadata: testCase.metadata
       };
 

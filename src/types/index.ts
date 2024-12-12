@@ -22,10 +22,19 @@ export interface EvaluationResult {
 
 export interface TestCase {
   description: string;
+  system: string,
+  assistant: string,
   inputPrompt: string;
   expectedOutput: string;
   evaluator?: Evaluator;
   metadata?: Record<string, unknown>;
+}
+
+export interface TestFunction {
+  system?: string;
+  assistant?: string;
+  userPrompt: string;
+  expectedOutput: string;
 }
 
 export interface EvaluationMetric {
