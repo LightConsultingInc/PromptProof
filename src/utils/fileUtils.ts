@@ -26,12 +26,12 @@ export const readSystemPrompt = (appName: string): string => {
  * @param appName The name of the app directory (e.g. "app-A") 
  * @returns The parsed contents of the inputs.json file
  */
-export const readInputsJson = (appName: string): Record<string, {}> => {
+export const readTestDataJson = (appName: string): Record<string, Object > => {
   const filePath = path.join(
     process.cwd(),
     'example-prompts',
     appName,
-    'inputs.json'
+    'test-data.json'
   );
 
   if (!fs.existsSync(filePath)) {
@@ -39,7 +39,6 @@ export const readInputsJson = (appName: string): Record<string, {}> => {
   }
 
   const fileContents = fs.readFileSync(filePath, 'utf-8');
-  console.log(`!!!!!!!!!!!!! \n File Contents from the JSON file: \n ${fileContents}`);
   return JSON.parse(fileContents);
 };
 

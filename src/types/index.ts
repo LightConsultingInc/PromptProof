@@ -30,11 +30,12 @@ export interface TestCase {
   metadata?: Record<string, unknown>;
 }
 
-export interface TestFunction {
+export interface TestData {
   system?: string;
   assistant?: string;
   userPrompt: string;
   expectedOutput: string;
+  actualOutput?: string;
 }
 
 export interface EvaluationMetric {

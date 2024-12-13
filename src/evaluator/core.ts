@@ -2,14 +2,10 @@ import { LangChainService } from '../langchain/langchain.service';
 import { ModelConfig } from '../langchain/langchain.types';
 import {
   EvaluationResult,
-  TestCase,
+  TestData,
   EvaluationConfig,
   EvaluationMetric
 } from '../types';
-
-interface TestFunction {
-  (): Promise<{ system: string; assistant: string; userPrompt: string; expectedOutput: string }>;
-}
 
 export class LLMEvaluator {
   private config: EvaluationConfig;
@@ -37,20 +33,21 @@ export class LLMEvaluator {
     });
   }
 
-  async evaluateTestCase(test: { description: string; fn: TestFunction; metadata?: any }): Promise<EvaluationResult> {
+  async evaluateTestCase(test: { description: string; fn(modelService?: LangChainService): Promise<TestData>; metadata?: any }): Promise<EvaluationResult> {
     try {
       // Execute the test function and get the response string
-      const testDetails = await test.fn();
+      const testDetails = await test.fn(this.modelService);
+      const actualOutput = testDetails.actualOutput ?? '';
       
       // Get the actual output from the model being evaluated
-      const actualOutput = await this.modelService.chat([
-        { role: 'system', content: testDetails.system ?? '' },
-        { role: 'assistant', content: testDetails.assistant ?? '' },
-        { role: 'user', content: testDetails.userPrompt }
-      ]);
+      // const actualOutput = await this.modelService.chat([
+      //   { role: 'system', content: testDetails.system ?? '' },
+      //   { role: 'assistant', content: testDetails.assistant ?? '' },
+      //   { role: 'user', content: testDetails.userPrompt }
+      // ]);
 
       console.log(`********************** \n Expected Response: ${testDetails.expectedOutput} ` + 
-        `\n ** Actual Response : ${actualOutput} \n **********************`);
+        `\n ** Actual Response : ${testDetails.actualOutput} \n **********************`);
       
       // Run all metrics
       const metricResults = await Promise.all(
@@ -87,7 +84,7 @@ export class LLMEvaluator {
         issues: ruleViolations,
         metadata: {
           metricResults,
-          actualOutput,
+          actualOutput: testDetails.actualOutput,
           expectedResponse: testDetails.expectedOutput,
           reasoning: evaluation.reasoning,
           summary,

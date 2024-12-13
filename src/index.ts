@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 // Core exports
 export { LLMEvaluator as CoreEvaluator } from './evaluator/core';
 export { TestRunner } from './runner/testRunner';
@@ -51,6 +52,6 @@ export {
 // TestData
 export {
   doesAppExist,
-  readInputsJson,
+  readTestDataJson,
   readSystemPrompt
 } from './utils/fileUtils';

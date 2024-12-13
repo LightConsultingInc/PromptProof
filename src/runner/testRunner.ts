@@ -1,5 +1,5 @@
 import { LLMEvaluator } from '../evaluator/core';
-import { EvaluationResult, TestCase } from '../types';
+import { EvaluationResult, TestCase, TestData } from '../types';
 import chalk from 'chalk';
 
 export class TestRunner {
@@ -20,7 +20,7 @@ export class TestRunner {
           system: testCase.system,
           assistant: testCase.assistant,
           userPrompt: testCase.inputPrompt,
-          expectedOutput: testCase.expectedOutput
+          expectedOutput: testCase.expectedOutput,
         }),
         metadata: testCase.metadata
       };

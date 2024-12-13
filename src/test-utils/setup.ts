@@ -1,11 +1,12 @@
-import { Providers, Models } from '../langchain/langchain.types';
-import { TestCase, TestFunction } from '../types';
+import { Providers, ModelConfig, Models } from '../langchain/langchain.types';
+import { TestCase, TestData } from '../types';
 import { 
   SemanticEvaluator,
   LLMEvaluator,
   RuleEvaluator,
   CompositeEvaluator
 } from '../evaluators/index';
+import { LangChainService } from '../index';
 
 // Global settings that can be set from the dashboard
 export interface GlobalSettings {
@@ -96,14 +97,14 @@ export function describe(description: string, testFn: () => void) {
 
 interface StoredTest {
   description: string;
-  fn: () => Promise<TestFunction>;
+  fn: (modelService: LangChainService) => Promise<TestData>;
   metadata?: Record<string, unknown>;
 }
 
 class TestStore {
   private tests: Map<string, StoredTest> = new Map();
 
-  addTest(description: string, fn: () => Promise<TestFunction>, metadata?: Record<string, unknown>) {
+  addTest(description: string, fn: (modelService: LangChainService) => Promise<TestData>, metadata?: Record<string, unknown>) {
     this.tests.set(description, { description, fn, metadata });
   }
 
@@ -122,6 +123,6 @@ class TestStore {
 
 export const globalTestStore = new TestStore();
 
-export function llmTest(description: string, fn: () => Promise<TestFunction>, metadata?: Record<string, unknown>) {
+export function llmTest(description: string, fn: (modelService: LangChainService) => Promise<TestData>, metadata?: Record<string, unknown>) {
   globalTestStore.addTest(description, fn, metadata);
 } 
