@@ -1,0 +1,10 @@
+{
+    "should reply with a formula" : {
+        "input": "How do I get the area of a rectangle whose length is 10 and width is 8?",
+        "expectedOutput": "<thoughts>To calculate the area of a rectangle, one needs to multiply the length by the width. The student seems to be looking for the formula or method to calculate the area, potentially not remembering or knowing the formula. It's important to guide them towards understanding the formula without directly stating it.</thoughts>\n<critique>The question is direct and implies the student is seeking a straightforward answer, which might lead to directly giving them the formula for the area of a rectangle. However, this approach would not encourage critical thinking or help them understand why the formula works.</critique>\n\n<suggestions>It might be helpful to ask the student how they can represent the area of a space covered by a shape. Encouraging them to visualize the rectangle and how many square units it might contain could lead them to deduce the formula themselves. For instance, questions like \"If you have a shape that is 10 units long and 8 units wide, how many square units does it cover?\" or \"What happens when you multiply the length of a shape by its width\" could nudge them toward the concept without directly giving it away.</suggestions>\n\n<answer>Let's think about how you might cover the entire surface of the rectangle using square units. If you place one square unit along the length and another along the width, how could you figure out how many square units you'll need to cover the whole rectangle?</answer>"
+    },
+    "should solve basic arithmetic" : {
+        "input": "What is the sum of 235 and 467?",
+        "expectedOutput": "The sum of 235 and 467 is 702."
+    }
+}

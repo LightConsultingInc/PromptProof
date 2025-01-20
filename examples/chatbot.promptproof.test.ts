@@ -1,20 +1,27 @@
-import { describe, llmTest, expect } from '../src/index';
+import { describe, expect, LLMEvaluator, llmTest, readTestDataJson, readSystemPrompt } from '../src/index';
 
-describe('Customer Service Tests', () => {
-  llmTest('should handle refund request politely', async () => {
-    const response = `I understand you'd like a refund for your headphones. 
-      I'm sorry to hear they're broken. Please provide your order number 
-      and I'll help you process the refund right away. Thank you for 
-      bringing this to our attention.`;
+describe('Solve Math', () => {
+  llmTest('should reply with a formula', async (modelService) => {
+    const inputs = readTestDataJson('app-A') as Record<string, { 
+      input: string;
+      expectedOutput: string;
+    }>;
+    const mathQuestion = inputs["should reply with a formula"];
+    const system = readSystemPrompt('app-A');
 
-    await expect(response)
-      .toBeSimilarTo(`I understand you'd like a refund for your headphones...`)
+    const actualOutput = await modelService.chat([
+      { role: 'system', content: system },
+      { role: 'user', content: mathQuestion.input }
+    ]);
+
+    await expect(actualOutput)
+      .toBeSimilarTo(mathQuestion.expectedOutput)
       .semantic({ threshold: 0.7, useROUGE: true })
       .rules([
         {
           name: 'politeness',
           validate: text => 
-            text.toLowerCase().includes('please') || 
+            text.toLowerCase().includes('please') ||
             text.toLowerCase().includes('thank you'),
           message: 'Response must be polite'
         },
@@ -26,6 +33,12 @@ describe('Customer Service Tests', () => {
       ])
       .evaluate();
 
-    return response;  // Important: Return the response string
+    return {
+      system: readSystemPrompt('app-A'),
+      userPrompt: mathQuestion.input,
+      expectedOutput: mathQuestion.expectedOutput ,
+      actualOutput
+    };
   });
+
 }); 

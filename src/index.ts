@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 // Core exports
 export { LLMEvaluator as CoreEvaluator } from './evaluator/core';
 export { TestRunner } from './runner/testRunner';
@@ -47,3 +48,10 @@ export {
   getEmbeddings,
   cosineSimilarity
 } from './utils/embeddings';
+
+// TestData
+export {
+  doesAppExist,
+  readTestDataJson,
+  readSystemPrompt
+} from './utils/fileUtils';

@@ -1,5 +1,5 @@
 import { LLMEvaluator } from '../evaluator/core';
-import { EvaluationResult, TestCase } from '../types';
+import { EvaluationResult, TestCase, TestData } from '../types';
 import chalk from 'chalk';
 
 export class TestRunner {
@@ -15,13 +15,18 @@ export class TestRunner {
     for (const testCase of testCases) {
       // Convert TestCase to the format expected by evaluator
       const evaluatorTest = {
-        description: testCase.input, // Use input as description
-        fn: async () => testCase.expectedOutput, // Return expectedOutput as the test result
+        description: testCase.description,
+        fn: async () => ({
+          system: testCase.system,
+          assistant: testCase.assistant,
+          userPrompt: testCase.inputPrompt,
+          expectedOutput: testCase.expectedOutput,
+        }),
         metadata: testCase.metadata
       };
 
       const result = await this.evaluator.evaluateTestCase(evaluatorTest);
-      this.results.set(testCase.input, result);
+      this.results.set(testCase.description, result);
     }
 
     return this.results;

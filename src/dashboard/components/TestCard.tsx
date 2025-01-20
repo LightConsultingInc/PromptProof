@@ -26,7 +26,7 @@ import {
 interface TestCardProps {
   result: {
     description: string;
-    status: "pending" | "running" | "completed" | "failed";
+    status: "pending" | "running" | "completed" | "passed" | "failed";
     score: number;
     feedback: string;
     actualOutput: string;
@@ -61,12 +61,12 @@ export const TestCard: React.FC<TestCardProps> = ({ result, isRunning }) => {
       sx={{
         mb: 2,
         borderLeft: 6,
-        borderColor:
-          result.status === "completed"
-            ? "success.main"
-            : result.status === "failed"
-              ? "error.main"
-              : "warning.main",
+        borderColor: (() => {
+          if (result.status === "completed" || result.status === "passed") {
+            return result.score >= 0.8 ? "success.main" : "error.main";
+          }
+          return result.status === "failed" ? "error.main" : "warning.main";
+        })(),
         opacity: result.status === "pending" ? 0.7 : 1,
       }}
     >
@@ -79,8 +79,12 @@ export const TestCard: React.FC<TestCardProps> = ({ result, isRunning }) => {
           mb={2}
         >
           <Box display="flex" alignItems="center" gap={1}>
-            {result.status === "completed" ? (
-              <CheckCircleIcon color="success" />
+            {result.status === "completed" || result.status === "passed" ? (
+              result.score >= 0.8 ? (
+                <CheckCircleIcon color="success" />
+              ) : (
+                <ErrorIcon color="error" />
+              )
             ) : result.status === "failed" ? (
               <ErrorIcon color="error" />
             ) : (
