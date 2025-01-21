@@ -28,11 +28,11 @@ interface TestResult {
   status: "pending" | "running" | "completed" | "passed" | "failed";
   score: number;
   feedback: string;
-  actualOutput: string;
-  expectedOutput: string;
   startTime?: number;
   endTime?: number;
   metadata?: {
+    actualOutput: string;
+    expectedOutput: string;
     metricResults?: Array<{
       metric: string;
       score: number;

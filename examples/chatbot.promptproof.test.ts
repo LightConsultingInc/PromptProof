@@ -1,22 +1,26 @@
-import { describe, expect, LLMEvaluator, llmTest, readTestDataJson, readSystemPrompt } from '../src/index';
+import { describe, expect, llmTest, readTestDataJson, readSystemPrompt } from '../src/index';
 
 describe('Solve Math', () => {
   llmTest('should reply with a formula', async (modelService) => {
-    const inputs = readTestDataJson('app-A') as Record<string, { 
-      input: string;
+
+    //read input
+    const input = readTestDataJson('app-A') as Record<string, { 
+      userPrompt: string;
       expectedOutput: string;
-    }>;
-    const mathQuestion = inputs["should reply with a formula"];
+    }>
+    const formulaQuestion = input["should reply with a formula"];
     const system = readSystemPrompt('app-A');
 
+    //run the model
     const actualOutput = await modelService.chat([
       { role: 'system', content: system },
-      { role: 'user', content: mathQuestion.input }
+      { role: 'user', content: formulaQuestion.userPrompt }
     ]);
 
-    await expect(actualOutput)
-      .toBeSimilarTo(mathQuestion.expectedOutput)
-      .semantic({ threshold: 0.7, useROUGE: true })
+    //evaluate the results
+    const results = await expect(actualOutput)
+      .toBeSimilarTo(formulaQuestion.expectedOutput)
+      .semantic({ threshold: 0.75, useROUGE: true, useBLEU: true, useEmbeddings: true })
       .rules([
         {
           name: 'politeness',
@@ -33,12 +37,14 @@ describe('Solve Math', () => {
       ])
       .evaluate();
 
+    //return the results  
     return {
-      system: readSystemPrompt('app-A'),
-      userPrompt: mathQuestion.input,
-      expectedOutput: mathQuestion.expectedOutput ,
-      actualOutput
+      system: system,
+      userPrompt: formulaQuestion.userPrompt,
+      expectedOutput: formulaQuestion.expectedOutput,
+      actualOutput: actualOutput,
+      results: results
     };
-  });
 
+  });
 }); 

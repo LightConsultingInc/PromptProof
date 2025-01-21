@@ -29,11 +29,11 @@ interface TestCardProps {
     status: "pending" | "running" | "completed" | "passed" | "failed";
     score: number;
     feedback: string;
-    actualOutput: string;
-    expectedOutput: string;
     startTime?: number;
     endTime?: number;
     metadata?: {
+      actualOutput: string;
+      expectedOutput: string;
       metricResults?: Array<{
         metric: string;
         score: number;
@@ -210,7 +210,7 @@ export const TestCard: React.FC<TestCardProps> = ({ result, isRunning }) => {
                       Expected Output
                     </Typography>
                     <Typography variant="body2">
-                      {result.expectedOutput}
+                      {result.metadata?.expectedOutput}
                     </Typography>
                   </Paper>
                 </Grid>
@@ -220,7 +220,7 @@ export const TestCard: React.FC<TestCardProps> = ({ result, isRunning }) => {
                       Actual Output
                     </Typography>
                     <Typography variant="body2">
-                      {result.actualOutput}
+                      {result.metadata?.actualOutput}
                     </Typography>
                   </Paper>
                 </Grid>

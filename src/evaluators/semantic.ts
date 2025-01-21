@@ -15,9 +15,9 @@ export class SemanticEvaluator extends Evaluator {
     useROUGE?: boolean;
   } = {}) {
     super(options.threshold);
-    this.useEmbeddings = options.useEmbeddings ?? true;
-    this.useBLEU = options.useBLEU ?? true;
-    this.useROUGE = options.useROUGE ?? true;
+    this.useEmbeddings = options.useEmbeddings ?? false;
+    this.useBLEU = options.useBLEU ?? false;
+    this.useROUGE = options.useROUGE ?? false;
   }
 
   async evaluate(actual: string, expected: string): Promise<EvaluationResult> {

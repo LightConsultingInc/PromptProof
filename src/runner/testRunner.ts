@@ -19,8 +19,10 @@ export class TestRunner {
         fn: async () => ({
           system: testCase.system,
           assistant: testCase.assistant,
-          userPrompt: testCase.inputPrompt,
+          userPrompt: testCase.userPrompt,
           expectedOutput: testCase.expectedOutput,
+          actualOutput: testCase.actualOutput,
+          results: testCase.results
         }),
         metadata: testCase.metadata
       };

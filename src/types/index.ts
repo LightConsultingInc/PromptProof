@@ -1,5 +1,5 @@
 import { Providers, Models } from '../langchain/langchain.types';
-import { Evaluator } from '../evaluators/base';
+import { Evaluator, EvaluationResult as BaseEvaluationResult } from '../evaluators/base';
 
 export interface EvaluationResult {
   score: number;
@@ -24,8 +24,10 @@ export interface TestCase {
   description: string;
   system: string,
   assistant: string,
-  inputPrompt: string;
+  userPrompt: string;
   expectedOutput: string;
+  actualOutput: string;
+  results: BaseEvaluationResult;
   evaluator?: Evaluator;
   metadata?: Record<string, unknown>;
 }
@@ -35,7 +37,8 @@ export interface TestData {
   assistant?: string;
   userPrompt: string;
   expectedOutput: string;
-  actualOutput?: string;
+  actualOutput: string;
+  results: BaseEvaluationResult;
 }
 
 export interface EvaluationMetric {

@@ -1,3 +1,4 @@
+import { stringify } from 'querystring';
 import { LangChainService } from '../langchain/langchain.service';
 import { ModelConfig } from '../langchain/langchain.types';
 import {
@@ -37,53 +38,44 @@ export class LLMEvaluator {
     try {
       // Execute the test function and get the response string
       const testDetails = await test.fn(this.modelService);
-      const actualOutput = testDetails.actualOutput ?? '';
-      
-      // Get the actual output from the model being evaluated
-      // const actualOutput = await this.modelService.chat([
-      //   { role: 'system', content: testDetails.system ?? '' },
-      //   { role: 'assistant', content: testDetails.assistant ?? '' },
-      //   { role: 'user', content: testDetails.userPrompt }
-      // ]);
+      const metResults: [string, number][] = Object.entries(testDetails.results.details?.individualResults[0]?.details)
 
-      console.log(`********************** \n Expected Response: ${testDetails.expectedOutput} ` + 
-        `\n ** Actual Response : ${testDetails.actualOutput} \n **********************`);
-      
       // Run all metrics
-      const metricResults = await Promise.all(
-        this.config.metrics.map(async metric => {
-          const score = await this.evaluateMetric(metric, actualOutput, testDetails.expectedOutput);
+      const results = await Promise.all(
+        metResults.map(async (metric: [string, number]) => {
+          const metricName = metric[0];
+          const score = metric[1];
           const explanation = await this.generateExplanation(
-            metric.name,
+            metricName,
             score,
-            actualOutput,
+            testDetails.actualOutput,
             testDetails.expectedOutput
           );
-          return { metric: metric.name, score, explanation };
+          return { metric: metricName, score, explanation };
         })
-      );
+      );  
 
       // Run rule validations if configured
       const ruleViolations = this.config.rules 
-        ? await this.validateRules(actualOutput)
+        ? await this.validateRules(testDetails.actualOutput)
         : [];
 
       // Get LLM evaluation
       const evaluation = await this.evaluateResponse(
         test.description,
         testDetails.expectedOutput,
-        actualOutput
+        testDetails.actualOutput
       );
 
       // Get overall summary
-      const summary = await this.summarizeEvaluation(metricResults);
+      const summary = await this.summarizeEvaluation(results);
 
       return {
         score: evaluation.score,
         feedback: evaluation.feedback,
         issues: ruleViolations,
         metadata: {
-          metricResults,
+          metricResults: results,
           actualOutput: testDetails.actualOutput,
           expectedResponse: testDetails.expectedOutput,
           reasoning: evaluation.reasoning,
