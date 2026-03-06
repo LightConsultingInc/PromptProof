@@ -17,6 +17,8 @@ import {
   Speed as SpeedIcon,
 } from "@mui/icons-material";
 
+declare const pendo: any;
+
 interface TestFiltersProps {
   categories: string[];
   difficulties: string[];
@@ -50,7 +52,17 @@ export const TestFilters: React.FC<TestFiltersProps> = ({
           fullWidth
           label="Search Tests"
           value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (typeof pendo !== "undefined") {
+              pendo.track("test_filter_applied", {
+                searchQuery: value,
+                selectedCategory,
+                selectedDifficulty,
+              });
+            }
+            onSearchChange(value);
+          }}
           placeholder="Search by test description..."
           size="small"
         />
@@ -59,7 +71,17 @@ export const TestFilters: React.FC<TestFiltersProps> = ({
           <InputLabel>Category</InputLabel>
           <Select
             value={selectedCategory}
-            onChange={(e) => onCategoryChange(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (typeof pendo !== "undefined") {
+                pendo.track("test_filter_applied", {
+                  searchQuery,
+                  selectedCategory: value,
+                  selectedDifficulty,
+                });
+              }
+              onCategoryChange(value);
+            }}
             label="Category"
           >
             <MenuItem value="">All Categories</MenuItem>
@@ -78,7 +100,17 @@ export const TestFilters: React.FC<TestFiltersProps> = ({
           <InputLabel>Difficulty</InputLabel>
           <Select
             value={selectedDifficulty}
-            onChange={(e) => onDifficultyChange(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (typeof pendo !== "undefined") {
+                pendo.track("test_filter_applied", {
+                  searchQuery,
+                  selectedCategory,
+                  selectedDifficulty: value,
+                });
+              }
+              onDifficultyChange(value);
+            }}
             label="Difficulty"
           >
             <MenuItem value="">All Difficulties</MenuItem>

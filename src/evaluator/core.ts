@@ -6,6 +6,7 @@ import {
   EvaluationConfig,
   EvaluationMetric
 } from '../types';
+import { pendoTrack } from '../utils/pendoTrack';
 
 interface TestFunction {
   (): Promise<string>;
@@ -61,10 +62,40 @@ export class LLMEvaluator {
         })
       );
 
+      const metricProps: Record<string, unknown> = {
+        testDescription: test.description,
+        provider: this.config.model.provider,
+        model: this.config.model.name,
+      };
+      for (const mr of metricResults) {
+        const key = mr.metric.replace(/[\s-]/g, '');
+        metricProps[`${key}Score`] = Math.round(mr.score * 100) / 100;
+      }
+      const overallScore = metricResults.length > 0
+        ? metricResults.reduce((s, m) => s + m.score, 0) / metricResults.length
+        : 0;
+      metricProps.overallScore = Math.round(overallScore * 100) / 100;
+      pendoTrack({
+        event: 'metric_evaluation_completed',
+        properties: metricProps,
+      });
+
       // Run rule validations if configured
-      const ruleViolations = this.config.rules 
+      const ruleViolations = this.config.rules
         ? await this.validateRules(actualOutput)
         : [];
+
+      if (this.config.rules && this.config.rules.length > 0) {
+        pendoTrack({
+          event: 'rule_validation_completed',
+          properties: {
+            testDescription: test.description,
+            ruleCount: this.config.rules.length,
+            violationCount: ruleViolations.length,
+            violatedRules: ruleViolations.join(',').substring(0, 200),
+          },
+        });
+      }
 
       // Get LLM evaluation
       const evaluation = await this.evaluateResponse(
@@ -72,6 +103,18 @@ export class LLMEvaluator {
         response,
         actualOutput
       );
+
+      pendoTrack({
+        event: 'llm_evaluation_completed',
+        properties: {
+          testDescription: test.description,
+          evaluatorModel: this.config.evaluator.model.name,
+          evaluatorProvider: this.config.evaluator.model.provider,
+          score: evaluation.score,
+          feedbackLength: evaluation.feedback?.length || 0,
+          reasoningLength: evaluation.reasoning?.length || 0,
+        },
+      });
 
       // Get overall summary
       const summary = await this.summarizeEvaluation(metricResults);

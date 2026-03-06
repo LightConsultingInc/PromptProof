@@ -10,6 +10,7 @@ import { register } from 'ts-node';
 import { initializeEmbeddings } from '../utils/embeddings';
 import cors from 'cors';
 import { setGlobalSettings } from '../test-utils/setup';
+import { pendoTrack } from '../utils/pendoTrack';
 
 interface RunTestsRequest {
   provider: Providers;
@@ -73,6 +74,20 @@ export function setupTestRoutes(app: Express, io: Server) {
 
       const tests = globalTestStore.getAllTests();
       console.log(`Successfully loaded ${tests.length} tests from ${testFiles.length} files`);
+
+      const categories = [...new Set(tests.map((t: any) => t.metadata?.category).filter(Boolean))];
+      const difficulties = [...new Set(tests.map((t: any) => t.metadata?.difficulty).filter(Boolean))];
+      pendoTrack({
+        event: 'test_authoring_loaded',
+        properties: {
+          testFileCount: testFiles.length,
+          totalTestCount: tests.length,
+          categories: categories.join(','),
+          difficulties: difficulties.join(','),
+          pattern: '**/*.promptproof.test.{ts,js}',
+        },
+      });
+
       return tests;
     } catch (error) {
       console.error('Error loading tests:', error);
@@ -124,6 +139,18 @@ export function setupTestRoutes(app: Express, io: Server) {
             ...result
           };
 
+          pendoTrack({
+            event: 'individual_test_completed',
+            properties: {
+              testDescription: test.description,
+              status: 'completed',
+              score: finalResult.score,
+              durationMs: endTime - startTime,
+              category: test.metadata?.category || '',
+              difficulty: test.metadata?.difficulty || '',
+            },
+          });
+
           // Emit individual test completion
           io.emit('testResult', finalResult);
           console.log(`Test completed: ${test.description}`);
@@ -142,7 +169,17 @@ export function setupTestRoutes(app: Express, io: Server) {
             endTime: Date.now(),
             metadata: test.metadata
           };
-          
+
+          pendoTrack({
+            event: 'individual_test_failed',
+            properties: {
+              testDescription: test.description,
+              errorMessage: error instanceof Error ? error.message : 'Unknown error',
+              category: test.metadata?.category || '',
+              difficulty: test.metadata?.difficulty || '',
+            },
+          });
+
           // Emit test failure
           io.emit('testResult', failedResult);
           return failedResult;
@@ -209,17 +246,50 @@ export function setupTestRoutes(app: Express, io: Server) {
       console.log(`Loaded ${tests.length} tests`);
       
       // Run tests in parallel with batch size of 3
+      const suiteStartTime = Date.now();
       const results = await runTestsInParallel(tests, evaluator, 3, io);
-      
-      res.json({ 
-        success: true, 
+      const suiteDuration = Date.now() - suiteStartTime;
+
+      const passedCount = results.filter((r: any) => r.status === 'completed' && r.score >= 0.8).length;
+      const failedCount = results.length - passedCount;
+      const avgScore = results.length > 0
+        ? results.reduce((sum: number, r: any) => sum + (r.score || 0), 0) / results.length
+        : 0;
+
+      pendoTrack({
+        event: 'test_suite_completed',
+        properties: {
+          provider,
+          model,
+          totalTests: results.length,
+          passedCount,
+          failedCount,
+          totalDurationMs: suiteDuration,
+          averageScore: Math.round(avgScore * 100) / 100,
+          batchSize: 3,
+        },
+      });
+
+      res.json({
+        success: true,
         message: `Completed ${results.length} tests`,
-        results 
+        results
       });
     } catch (error) {
       console.error('Error in test execution:', error);
-      res.status(500).json({ 
-        success: false, 
+
+      pendoTrack({
+        event: 'test_suite_failed',
+        properties: {
+          provider,
+          model,
+          errorMessage: error instanceof Error ? error.message : 'Unknown error',
+          errorType: error instanceof Error ? error.constructor.name : 'Unknown',
+        },
+      });
+
+      res.status(500).json({
+        success: false,
         error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
