@@ -23,6 +23,8 @@ import { TestSummary } from "./TestSummary";
 import { TestFilters } from "./TestFilters";
 import { TestCard } from "./TestCard";
 
+declare const pendo: any;
+
 interface TestResult {
   description: string;
   status: "pending" | "running" | "completed" | "failed";
@@ -187,6 +189,17 @@ export const TestDashboard: React.FC = () => {
     setStartTime(Date.now());
     setEndTime(undefined);
 
+    const runStartTime = Date.now();
+
+    if (typeof pendo !== "undefined") {
+      pendo.track("test_suite_executed", {
+        provider,
+        model,
+        totalTests: availableTests.length,
+        batchSize: 3,
+      });
+    }
+
     try {
       const response = await fetch("/api/run-tests", {
         method: "POST",
@@ -281,7 +294,18 @@ export const TestDashboard: React.FC = () => {
               <Select
                 fullWidth
                 value={provider}
-                onChange={(e) => setProvider(e.target.value as Providers)}
+                onChange={(e) => {
+                  const newProvider = e.target.value as Providers;
+                  if (typeof pendo !== "undefined") {
+                    pendo.track("model_configuration_changed", {
+                      provider: newProvider,
+                      model,
+                      previousProvider: provider,
+                      previousModel: model,
+                    });
+                  }
+                  setProvider(newProvider);
+                }}
                 sx={{ bgcolor: "background.paper" }}
               >
                 {Object.values(Providers).map((p) => (
@@ -298,7 +322,18 @@ export const TestDashboard: React.FC = () => {
               <Select
                 fullWidth
                 value={model}
-                onChange={(e) => setModel(e.target.value)}
+                onChange={(e) => {
+                  const newModel = e.target.value;
+                  if (typeof pendo !== "undefined") {
+                    pendo.track("model_configuration_changed", {
+                      provider,
+                      model: newModel,
+                      previousProvider: provider,
+                      previousModel: model,
+                    });
+                  }
+                  setModel(newModel);
+                }}
                 sx={{ bgcolor: "background.paper" }}
               >
                 {Object.values(models).map((m) => (
